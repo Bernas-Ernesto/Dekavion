@@ -35,5 +35,5 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high --omit=dev
       - run: npm run lint
-      - run: npx tsc --noEmit
+      - run: npm run typecheck # generates the Next.js route types (LayoutProps, PageProps) first
       - run: npm run build
