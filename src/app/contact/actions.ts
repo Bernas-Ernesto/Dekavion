@@ -1,8 +1,12 @@
 "use server";
 
+import { createElement } from "react";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { render } from "@react-email/components";
 import { site } from "@/lib/site";
+import { ContactEnquiryEmail, LOGO_CID, serviceLabel } from "@/emails/contact-enquiry";
+import { logoPngBase64 } from "@/emails/logo";
 import { rateLimit } from "@/lib/rate-limit";
 
 /** One line of plain text: no line breaks or angle brackets. */
@@ -100,6 +104,10 @@ async function deliver(data: z.infer<typeof schema>) {
     return;
   }
 
+  // Designed HTML version (src/emails/contact-enquiry.tsx). React escapes the
+  // visitor's text, so it cannot inject markup into the email.
+  const html = await render(createElement(ContactEnquiryEmail, data));
+
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -107,15 +115,26 @@ async function deliver(data: z.infer<typeof schema>) {
       from: process.env.CONTACT_FROM_EMAIL || "Dekavion <onboarding@resend.dev>",
       to,
       reply_to: data.email,
-      subject: `New ${data.service} website enquiry from ${data.name}`,
+      subject: `New ${serviceLabel(data.service)} enquiry from ${data.name}`,
+      html,
+      // Plain-text version for email apps that don't show HTML; also helps with spam filters.
       text: [
+        `New enquiry from ${data.name}`,
+        "",
         `Name: ${data.name}`,
         `Email: ${data.email}`,
-        `Service: ${data.service}`,
-        `Budget: ${data.budget || "—"}`,
+        `Service: ${serviceLabel(data.service)}`,
+        `Budget: ${data.budget || "Not given"}`,
         "",
+        "Message:",
         data.message,
+        "",
+        `Reply to this email to answer ${data.name} directly.`,
       ].join("\n"),
+      // The logo, embedded in the email and shown by <img src="cid:dekavion-logo">.
+      attachments: [
+        { filename: "dekavion-logo.png", content: logoPngBase64, content_type: "image/png", content_id: LOGO_CID },
+      ],
     }),
   });
 

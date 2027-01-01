@@ -102,7 +102,11 @@ export function ContactForm({ defaultService = "" }: { defaultService?: string }
 
       <div className="grid gap-6 sm:grid-cols-2">
         <Field label="What do you need?" htmlFor={id("service")} error={errorFor("service")} errorId={id("service-error")}>
+          {/* React reads a select's defaultValue only when it mounts, so after the form
+              resets it would drop the visitor's choice. The key remounts it with the
+              value the server sent back. Same for budget below. */}
           <select
+            key={`service-${value("service") ?? defaultService}`}
             id={id("service")}
             name="service"
             required
@@ -123,7 +127,13 @@ export function ContactForm({ defaultService = "" }: { defaultService?: string }
           </select>
         </Field>
         <Field label="Budget (optional)" htmlFor={id("budget")}>
-          <select id={id("budget")} name="budget" defaultValue={value("budget") ?? ""} className={fieldClass}>
+          <select
+            key={`budget-${value("budget") ?? ""}`}
+            id={id("budget")}
+            name="budget"
+            defaultValue={value("budget") ?? ""}
+            className={fieldClass}
+          >
             <option value="">Prefer not to say</option>
             <option>Under $1,000</option>
             <option>$1,000 – $3,000</option>
