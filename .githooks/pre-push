@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse to push if a secret would be published. Enabled by `npm install`
+# (the "prepare" script sets git's hooksPath to .githooks).
+node scripts/check-secrets.mjs || exit 1
