@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design tokens — change the brand here. */
+@theme {
+  /* Primary — beige / white: page backgrounds and surfaces */
+  --color-paper: #f7f3ec;
+  --color-paper-deep: #ede6da;
+  --color-line: #ddd5c7;
+
+  /* Brand blue, taken from the logo.
+     accent:        the logo's deep blue. Buttons, icons and highlights; use white/paper text on it (7.9:1).
+     accent-hover:  the logo's darkest blue, for hover and pressed states.
+     accent-ink:    the same deep blue for text, lines and focus rings on beige (7.1:1).
+     accent-bright: the logo's light azure, for text and lines on dark sections only (4.8:1 on night);
+                    the deep blue is too dark to read there (1.9:1).
+     accent-soft:   pale tint for quiet fills behind deep-blue text (6.3:1). */
+  --color-accent: #0043cb;
+  --color-accent-hover: #0036ba;
+  --color-accent-ink: #0043cb;
+  --color-accent-bright: #0892fd;
+  --color-accent-soft: #dbe6fb;
+
+  /* Tertiary — grayish black: text and dark sections */
+  --color-ink: #2a2c31;
+  --color-ink-soft: #5b5e66;
+  --color-night: #232529;
+  --color-night-soft: #a4a8b1;
+
+  /* Feedback */
+  --color-danger: #b42318;
+
+  /* One family (Geist), two weights (400, 600). */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    /* Site-wide scale: every rem-based size (text, spacing, components) is 80% of the
+       browser default. A percentage keeps the visitor's own text-size setting in effect. */
+    font-size: 80%;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  /* Only 400 and 600 are loaded; keep bold elements on 600 instead of a faked 700. */
+  b,
+  strong,
+  th {
+    font-weight: 600;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent-ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* On dark sections the deep blue ring would disappear; use the logo's light azure. */
+  :where(.bg-night, .bg-ink) :focus-visible {
+    outline-color: var(--color-accent-bright);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Small label, kept only where it carries meaning (e.g. "Typical timeline"). */
+@utility eyebrow {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Process flowchart: dashes "march" along the revise loop. */
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -22;
+  }
 }
